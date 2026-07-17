@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 import math
 from pathlib import Path
+from typing import Literal
 
 import cv2
 import numpy as np
@@ -39,6 +40,8 @@ class PipelineResult:
     overlay: np.ndarray
     otsu_threshold: float
     detections: tuple[CoinDetection, ...]
+    segmentation_method: str
+    watershed_labels: np.ndarray | None
 
     @property
     def coin_count(self) -> int:
@@ -60,6 +63,40 @@ def _normalize_foreground(mask: np.ndarray) -> np.ndarray:
     return mask
 
 
+def _watershed_contours(
+    original: np.ndarray,
+    cleaned_mask: np.ndarray,
+    peak_ratio: float,
+) -> tuple[list[np.ndarray], np.ndarray]:
+    if not 0.1 <= peak_ratio <= 0.9:
+        raise ValueError("watershed_peak_ratio must be between 0.1 and 0.9")
+    distance = cv2.distanceTransform(cleaned_mask, cv2.DIST_L2, 5)
+    maximum = float(distance.max())
+    if maximum <= 0:
+        return [], np.zeros(cleaned_mask.shape, dtype=np.int32)
+    sure_foreground = np.zeros(cleaned_mask.shape, dtype=np.uint8)
+    component_count, component_labels = cv2.connectedComponents(cleaned_mask)
+    for component in range(1, component_count):
+        component_mask = component_labels == component
+        local_maximum = float(distance[component_mask].max())
+        sure_foreground[np.logical_and(component_mask, distance >= peak_ratio * local_maximum)] = 255
+    sure_background = cv2.dilate(cleaned_mask, np.ones((3, 3), np.uint8), iterations=2)
+    unknown = cv2.subtract(sure_background, sure_foreground)
+    _, markers = cv2.connectedComponents(sure_foreground)
+    markers = markers.astype(np.int32) + 1
+    markers[unknown == 255] = 0
+    cv2.watershed(cv2.cvtColor(original, cv2.COLOR_RGB2BGR), markers)
+    contours: list[np.ndarray] = []
+    for label in np.unique(markers):
+        if label <= 1:
+            continue
+        region = np.where(markers == label, 255, 0).astype(np.uint8)
+        region_contours, _ = cv2.findContours(region, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        if region_contours:
+            contours.append(max(region_contours, key=cv2.contourArea))
+    return contours, markers
+
+
 def run_pipeline(
     image: np.ndarray,
     *,
@@ -68,6 +105,8 @@ def run_pipeline(
     min_area_ratio: float = 0.002,
     max_area_ratio: float = 0.45,
     min_circularity: float = 0.50,
+    method: Literal["contour", "watershed"] = "contour",
+    watershed_peak_ratio: float = 0.55,
 ) -> PipelineResult:
     """Run grayscale → blur → thresholds → morphology → contour detection."""
 
@@ -81,6 +120,8 @@ def run_pipeline(
         raise ValueError("min_circularity must be between 0 and 1")
     if not 0 < min_area_ratio < max_area_ratio <= 1:
         raise ValueError("area ratios must satisfy 0 < min < max <= 1")
+    if method not in {"contour", "watershed"}:
+        raise ValueError("method must be 'contour' or 'watershed'")
 
     original = np.ascontiguousarray(image.astype(np.uint8, copy=False))
     grayscale = cv2.cvtColor(original, cv2.COLOR_RGB2GRAY)
@@ -109,7 +150,11 @@ def run_pipeline(
     cleaned = cv2.morphologyEx(otsu_mask, cv2.MORPH_OPEN, kernel, iterations=1)
     cleaned = cv2.morphologyEx(cleaned, cv2.MORPH_CLOSE, kernel, iterations=2)
 
-    contours, _ = cv2.findContours(cleaned, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    watershed_labels: np.ndarray | None = None
+    if method == "watershed":
+        contours, watershed_labels = _watershed_contours(original, cleaned, watershed_peak_ratio)
+    else:
+        contours, _ = cv2.findContours(cleaned, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
     image_area = float(original.shape[0] * original.shape[1])
     candidates: list[tuple[np.ndarray, float, float, float]] = []
     for contour in contours:
@@ -175,6 +220,8 @@ def run_pipeline(
         overlay=overlay,
         otsu_threshold=float(otsu_threshold),
         detections=tuple(detections),
+        segmentation_method=method,
+        watershed_labels=watershed_labels,
     )
 
 
