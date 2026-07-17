@@ -1,0 +1,112 @@
+{
+  "input": "assets\\demo\\tokens-input.png",
+  "coin_count": 7,
+  "otsu_threshold": 82.0,
+  "detections": [
+    {
+      "index": 1,
+      "center_x": 655.89,
+      "center_y": 241.53,
+      "radius": 145.33,
+      "area": 65204.5,
+      "perimeter": 956.59,
+      "circularity": 0.8954,
+      "bounding_box": [
+        511,
+        98,
+        290,
+        289
+      ]
+    },
+    {
+      "index": 2,
+      "center_x": 247.87,
+      "center_y": 408.73,
+      "radius": 92.09,
+      "area": 26043.0,
+      "perimeter": 603.81,
+      "circularity": 0.8976,
+      "bounding_box": [
+        157,
+        317,
+        182,
+        184
+      ]
+    },
+    {
+      "index": 3,
+      "center_x": 1020.21,
+      "center_y": 509.53,
+      "radius": 102.55,
+      "area": 32281.0,
+      "perimeter": 673.75,
+      "circularity": 0.8936,
+      "bounding_box": [
+        919,
+        408,
+        204,
+        204
+      ]
+    },
+    {
+      "index": 4,
+      "center_x": 618.98,
+      "center_y": 662.42,
+      "radius": 78.51,
+      "area": 18694.5,
+      "perimeter": 510.32,
+      "circularity": 0.9021,
+      "bounding_box": [
+        543,
+        585,
+        153,
+        156
+      ]
+    },
+    {
+      "index": 5,
+      "center_x": 282.46,
+      "center_y": 843.64,
+      "radius": 130.27,
+      "area": 52407.0,
+      "perimeter": 855.44,
+      "circularity": 0.9,
+      "bounding_box": [
+        154,
+        714,
+        258,
+        259
+      ]
+    },
+    {
+      "index": 6,
+      "center_x": 1003.09,
+      "center_y": 920.79,
+      "radius": 95.16,
+      "area": 27676.5,
+      "perimeter": 622.88,
+      "circularity": 0.8964,
+      "bounding_box": [
+        910,
+        826,
+        187,
+        190
+      ]
+    },
+    {
+      "index": 7,
+      "center_x": 675.5,
+      "center_y": 1042.37,
+      "radius": 70.77,
+      "area": 15005.5,
+      "perimeter": 459.69,
+      "circularity": 0.8923,
+      "bounding_box": [
+        607,
+        972,
+        137,
+        142
+      ]
+    }
+  ]
+}
