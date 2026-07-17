@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 
 from .pipeline import build_stage_montage, load_rgb, run_pipeline, save_image
+from .evaluation import otsu_threshold_analysis, render_threshold_svg
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -39,6 +40,8 @@ def main(argv: list[str] | None = None) -> int:
         watershed_peak_ratio=args.watershed_peak_ratio,
     )
     args.output.mkdir(parents=True, exist_ok=True)
+    threshold_analysis = otsu_threshold_analysis(result.blurred)
+    render_threshold_svg(args.output / "threshold_analysis.svg", threshold_analysis)
     for filename, image in {
         "01_grayscale.png": result.grayscale,
         "02_blurred.png": result.blurred,
@@ -55,6 +58,11 @@ def main(argv: list[str] | None = None) -> int:
         "coin_count": result.coin_count,
         "segmentation_method": result.segmentation_method,
         "otsu_threshold": round(result.otsu_threshold, 4),
+        "threshold_analysis": {
+            "selected_threshold": threshold_analysis["selected_threshold"],
+            "maximum_between_class_variance": round(threshold_analysis["maximum_between_class_variance"], 6),
+            "foreground_fraction_at_selected": round(threshold_analysis["foreground_fraction_at_selected"], 6),
+        },
         "detections": [item.to_dict() for item in result.detections],
     }
     (args.output / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")

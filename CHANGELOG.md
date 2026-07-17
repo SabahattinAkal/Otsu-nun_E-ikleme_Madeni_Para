@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 — 2026-07-17
+
+- Added a full 0–255 Otsu between-class-variance analysis.
+- Added an SVG objective curve that explains the automatically selected threshold.
+- Consolidated the useful concept from the historical manual-threshold exercise.
+
 ## 1.1.0 — 2026-07-17
 
 - Added marker-based watershed segmentation for touching objects.

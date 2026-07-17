@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "otsu-coin-vision"
-version = "1.1.0"
-description = "Explainable classical computer-vision pipeline for coin segmentation and counting"
+version = "1.2.0"
+description = "Explainable Otsu/watershed segmentation with threshold-objective analysis"
 readme = "README.md"
 requires-python = ">=3.10"
 license = {file = "LICENSE"}

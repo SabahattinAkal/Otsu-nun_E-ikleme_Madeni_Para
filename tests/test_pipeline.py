@@ -4,7 +4,7 @@ import cv2
 import numpy as np
 
 from otsu_coin_vision.pipeline import build_stage_montage, run_pipeline
-from otsu_coin_vision.evaluation import binary_mask_metrics, count_metrics
+from otsu_coin_vision.evaluation import binary_mask_metrics, count_metrics, otsu_threshold_analysis
 
 
 def coin_scene(background: int, foreground: int) -> np.ndarray:
@@ -59,6 +59,13 @@ class PipelineTests(unittest.TestCase):
         metrics = binary_mask_metrics(prediction, truth)
         self.assertEqual(metrics["iou"], 1.0)
         self.assertEqual(count_metrics(3, 3)["count_accuracy"], 1.0)
+
+    def test_otsu_objective_explains_selected_threshold(self) -> None:
+        gray = np.vstack([np.full((20, 40), 25, dtype=np.uint8), np.full((20, 40), 210, dtype=np.uint8)])
+        analysis = otsu_threshold_analysis(gray)
+        self.assertIn(analysis["selected_threshold"], range(25, 210))
+        self.assertGreater(analysis["maximum_between_class_variance"], 0)
+        self.assertAlmostEqual(analysis["foreground_fraction_at_selected"], 0.5)
 
 
 if __name__ == "__main__":

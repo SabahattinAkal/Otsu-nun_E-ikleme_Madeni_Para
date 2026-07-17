@@ -56,6 +56,18 @@ otsu-coin-vision assets\demo\touching-tokens-input.png `
 
 The exact measurements are stored in [touching-watershed-report.json](assets/demo/touching-watershed-report.json). For labeled datasets, `binary_mask_metrics` reports IoU, precision, recall, and F1; `count_metrics` reports absolute count error and count accuracy.
 
+## Why Otsu selected that threshold
+
+Version 1.2 evaluates every candidate intensity from 0 to 255 and exports the
+between-class variance objective that Otsu maximizes:
+
+![Otsu threshold objective](assets/demo/threshold-analysis.svg)
+
+The red line is the automatically selected threshold. This replaces the old
+manual trackbar exercise with an explainable, reproducible analysis: the report
+records the selected candidate, maximum objective value, and foreground
+fraction, while the SVG shows the complete search landscape.
+
 ## 2022 → 2026
 
 | Original exercise | Rebuilt project |
@@ -76,7 +88,9 @@ pip install -e .
 otsu-coin-vision path\to\coins.jpg --output output
 ```
 
-The output directory contains grayscale, blur, threshold, morphology, overlay, montage, and `report.json` artifacts. Sensitivity can be tuned with `--min-area-ratio`, `--max-area-ratio`, and `--min-circularity`.
+The output directory contains grayscale, blur, threshold, morphology, overlay,
+montage, `threshold_analysis.svg`, and `report.json` artifacts. Sensitivity can
+be tuned with `--min-area-ratio`, `--max-area-ratio`, and `--min-circularity`.
 
 Run the interactive web demo:
 
@@ -103,6 +117,7 @@ Each accepted object includes center, enclosing radius, area, perimeter, circula
 ```text
 src/otsu_coin_vision/
 ├── pipeline.py      # thresholds, morphology, contours/watershed, measurements
+├── evaluation.py    # mask/count metrics and Otsu objective explanation
 ├── evaluation.py    # mask and count metrics
 ├── cli.py           # artifact/report generation
 └── __main__.py      # python -m entry point
