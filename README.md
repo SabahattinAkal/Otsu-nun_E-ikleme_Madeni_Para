@@ -1,6 +1,6 @@
 # Otsu Coin Vision
 
-[![CI](https://github.com/SabahattinAkal/Otsu-nun_E-ikleme_Madeni_Para/actions/workflows/ci.yml/badge.svg)](https://github.com/SabahattinAkal/Otsu-nun_E-ikleme_Madeni_Para/actions/workflows/ci.yml)
+[![CI](https://github.com/SabahattinAkal/otsu-coin-vision/actions/workflows/ci.yml/badge.svg)](https://github.com/SabahattinAkal/otsu-coin-vision/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB)
 ![OpenCV](https://img.shields.io/badge/OpenCV-Classical%20CV-5C3EE8)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)

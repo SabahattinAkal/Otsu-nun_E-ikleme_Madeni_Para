@@ -28,8 +28,8 @@ web = ["fastapi>=0.115,<1", "python-multipart>=0.0.9", "uvicorn[standard]>=0.30,
 otsu-coin-vision = "otsu_coin_vision.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/SabahattinAkal/Otsu-nun_E-ikleme_Madeni_Para"
-Issues = "https://github.com/SabahattinAkal/Otsu-nun_E-ikleme_Madeni_Para/issues"
+Homepage = "https://github.com/SabahattinAkal/otsu-coin-vision"
+Issues = "https://github.com/SabahattinAkal/otsu-coin-vision/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]
