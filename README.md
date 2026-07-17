@@ -3,12 +3,13 @@
 [![CI](https://github.com/SabahattinAkal/Otsu-nun_E-ikleme_Madeni_Para/actions/workflows/ci.yml/badge.svg)](https://github.com/SabahattinAkal/Otsu-nun_E-ikleme_Madeni_Para/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB)
 ![OpenCV](https://img.shields.io/badge/OpenCV-Classical%20CV-5C3EE8)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 **Erasmus AI Rebuild Series — Original 2022, rebuilt 2026**
 
 This repository is a ground-up 2026 rebuild of a thresholding exercise created during my high-school Erasmus program in 2022. The untouched original is preserved in the `archive/erasmus-2022` branch and the `erasmus-2022-original` tag.
 
-Otsu Coin Vision is an explainable classical computer-vision pipeline for separated coin-like objects. It compares thresholding methods, cleans the Otsu mask, detects contours, measures geometry, counts objects, and exports every processing stage.
+Otsu Coin Vision is an explainable classical computer-vision pipeline for coin-like objects. It compares thresholding methods, cleans the Otsu mask, separates touching instances with optional watershed segmentation, measures geometry, counts objects, and exports every processing stage.
 
 ## Visual demo
 
@@ -30,6 +31,30 @@ otsu-coin-vision assets\demo\tokens-input.png `
 The full machine-readable output is committed as [report.json](assets/demo/report.json).
 
 > The token scene is an original AI-generated generic test fixture with no currency markings. Segmentation, contours, measurements, labels, and count are real outputs produced by this repository.
+
+## Advanced: touching-object separation
+
+A single external contour merges touching objects. Version 1.1 adds marker-based watershed segmentation with distance-transform seeds normalized independently inside each connected component. That detail preserves small isolated objects while still splitting a merged pair.
+
+<p align="center">
+  <img src="assets/demo/touching-contour-result.png" alt="Touching tokens merged into one contour" width="47%">
+  <img src="assets/demo/touching-watershed-result.png" alt="Touching tokens split by watershed" width="47%">
+</p>
+
+| Method | Detected objects |
+|---|---:|
+| External contour | 1 |
+| Watershed (`peak_ratio=0.70`) | **2** |
+
+```powershell
+otsu-coin-vision assets\demo\touching-tokens-input.png `
+  --method watershed `
+  --watershed-peak-ratio 0.70 `
+  --min-circularity 0.25 `
+  --output output\touching-watershed
+```
+
+The exact measurements are stored in [touching-watershed-report.json](assets/demo/touching-watershed-report.json). For labeled datasets, `binary_mask_metrics` reports IoU, precision, recall, and F1; `count_metrics` reports absolute count error and count accuracy.
 
 ## 2022 → 2026
 
@@ -66,7 +91,7 @@ Open `http://127.0.0.1:8000`; OpenAPI documentation is at `/docs`.
 
 ```text
 Original → Grayscale → Gaussian blur → Otsu threshold
-         → Morphological cleanup → Contour filtering → Measurements + overlay
+         → Morphological cleanup → Contours or watershed → Measurements + overlay
 ```
 
 The border is treated as background, so both dark-on-light and light-on-dark scenes work. Contours are filtered by relative area and circularity instead of fixed pixel sizes, which makes the defaults less resolution-dependent.
@@ -77,7 +102,8 @@ Each accepted object includes center, enclosing radius, area, perimeter, circula
 
 ```text
 src/otsu_coin_vision/
-├── pipeline.py      # thresholds, morphology, contours, measurements
+├── pipeline.py      # thresholds, morphology, contours/watershed, measurements
+├── evaluation.py    # mask and count metrics
 ├── cli.py           # artifact/report generation
 └── __main__.py      # python -m entry point
 app/main.py          # FastAPI upload demo
@@ -101,6 +127,10 @@ Yeni sürüm görüntüyü gri tona çevirir, gürültüyü azaltır, global/ada
 
 ## Limitations
 
-- Touching or heavily overlapping coins may merge into one contour; watershed is the next planned extension.
+- Watershed can split moderately touching objects, but severe overlap, weak distance peaks, or irregular shapes can still require parameter tuning.
 - This project counts segmented objects; it does not infer currency type or monetary value.
 - Strong shadows, textured backgrounds, and extreme perspective can require parameter tuning or a learned model.
+
+## Open-source use
+
+Released under the [MIT License](LICENSE). See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), and [CHANGELOG.md](CHANGELOG.md). Do not treat the count as a monetary-value estimate or a safety-critical measurement.

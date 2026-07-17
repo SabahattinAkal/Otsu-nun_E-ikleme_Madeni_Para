@@ -4,6 +4,7 @@ import cv2
 import numpy as np
 
 from otsu_coin_vision.pipeline import build_stage_montage, run_pipeline
+from otsu_coin_vision.evaluation import binary_mask_metrics, count_metrics
 
 
 def coin_scene(background: int, foreground: int) -> np.ndarray:
@@ -33,6 +34,31 @@ class PipelineTests(unittest.TestCase):
     def test_rejects_even_kernel(self) -> None:
         with self.assertRaises(ValueError):
             run_pipeline(coin_scene(0, 255), blur_kernel=4)
+
+    def test_watershed_separates_touching_objects(self) -> None:
+        image = np.full((260, 360, 3), 15, dtype=np.uint8)
+        cv2.circle(image, (130, 130), 55, (235, 235, 235), -1)
+        cv2.circle(image, (230, 130), 55, (235, 235, 235), -1)
+        contour_result = run_pipeline(image, blur_kernel=5, morph_kernel=3, min_circularity=0.3)
+        watershed_result = run_pipeline(
+            image,
+            blur_kernel=5,
+            morph_kernel=3,
+            min_circularity=0.3,
+            method="watershed",
+            watershed_peak_ratio=0.7,
+        )
+        self.assertEqual(contour_result.coin_count, 1)
+        self.assertEqual(watershed_result.coin_count, 2)
+        self.assertIsNotNone(watershed_result.watershed_labels)
+
+    def test_segmentation_and_count_metrics(self) -> None:
+        truth = np.zeros((20, 20), dtype=np.uint8)
+        truth[4:16, 4:16] = 255
+        prediction = truth.copy()
+        metrics = binary_mask_metrics(prediction, truth)
+        self.assertEqual(metrics["iou"], 1.0)
+        self.assertEqual(count_metrics(3, 3)["count_accuracy"], 1.0)
 
 
 if __name__ == "__main__":

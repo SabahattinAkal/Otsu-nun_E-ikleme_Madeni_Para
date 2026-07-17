@@ -21,6 +21,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--min-area-ratio", type=float, default=0.002)
     parser.add_argument("--max-area-ratio", type=float, default=0.45)
     parser.add_argument("--min-circularity", type=float, default=0.50)
+    parser.add_argument("--method", choices=["contour", "watershed"], default="contour")
+    parser.add_argument("--watershed-peak-ratio", type=float, default=0.55)
     return parser
 
 
@@ -33,6 +35,8 @@ def main(argv: list[str] | None = None) -> int:
         min_area_ratio=args.min_area_ratio,
         max_area_ratio=args.max_area_ratio,
         min_circularity=args.min_circularity,
+        method=args.method,
+        watershed_peak_ratio=args.watershed_peak_ratio,
     )
     args.output.mkdir(parents=True, exist_ok=True)
     for filename, image in {
@@ -49,6 +53,7 @@ def main(argv: list[str] | None = None) -> int:
     report = {
         "input": str(args.image),
         "coin_count": result.coin_count,
+        "segmentation_method": result.segmentation_method,
         "otsu_threshold": round(result.otsu_threshold, 4),
         "detections": [item.to_dict() for item in result.detections],
     }

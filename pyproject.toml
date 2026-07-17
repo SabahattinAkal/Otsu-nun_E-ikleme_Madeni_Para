@@ -4,10 +4,18 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "otsu-coin-vision"
-version = "1.0.0"
+version = "1.1.0"
 description = "Explainable classical computer-vision pipeline for coin segmentation and counting"
 readme = "README.md"
 requires-python = ">=3.10"
+license = {file = "LICENSE"}
+authors = [{name = "Sabahattin Akal"}]
+keywords = ["computer-vision", "otsu", "watershed", "segmentation", "opencv"]
+classifiers = [
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Image Processing",
+]
 dependencies = [
   "numpy>=1.24,<3",
   "opencv-python-headless>=4.8,<5",
@@ -18,6 +26,10 @@ web = ["fastapi>=0.115,<1", "python-multipart>=0.0.9", "uvicorn[standard]>=0.30,
 
 [project.scripts]
 otsu-coin-vision = "otsu_coin_vision.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/SabahattinAkal/Otsu-nun_E-ikleme_Madeni_Para"
+Issues = "https://github.com/SabahattinAkal/Otsu-nun_E-ikleme_Madeni_Para/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]
